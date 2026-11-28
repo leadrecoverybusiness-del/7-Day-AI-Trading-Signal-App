@@ -1,0 +1,11 @@
+---
+type: log
+status: active
+createdAt: 2026-11-28T15:17:28.841Z
+updatedAt: 2026-11-28T15:17:28.841Z
+tags: []
+---
+
+# Operation Log
+
+## [2026-11-28T15:17:28.841Z] init | wiki scaffolded
