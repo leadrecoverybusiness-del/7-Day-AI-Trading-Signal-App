@@ -30,6 +30,8 @@ function configured(p) {
   if (p.name === 'Ollama') return Boolean(e.OLLAMA_BASE_URL && e.OLLAMA_MODEL);
   if (p.name === 'LM Studio') return Boolean(e.LM_STUDIO_BASE_URL && e.LM_STUDIO_MODEL);
   if (p.name === 'Custom OpenAI-compatible') return Boolean(e.CUSTOM_OPENAI_BASE_URL && e.CUSTOM_OPENAI_MODEL);
+  if (p.name === 'Custom OpenAI-compatible') return Boolean(e.CUSTOM_OPENAI_BASE_URL && e.CUSTOM_OPENAI_MODEL);
+  if (p.name === 'Custom OpenAI-compatible') return Boolean(e.CUSTOM_OPENAI_BASE_URL && e.CUSTOM_OPENAI_MODEL);
   if (p.name === 'Hugging Face') return Boolean(e.HUGGINGFACEHUB_API_TOKEN && e.HUGGINGFACE_MODEL);
   return Boolean(e[p.key]);
 }

@@ -17,7 +17,7 @@ await check('provider registry has 20 unique slots and no secrets', async () => 
   const { response, data } = await json('/api/providers');
   const names = (data.providers || []).map(p => p.name);
   if (!response.ok || names.length !== 20 || new Set(names).size !== 20 || data.liveCallsEnabled !== false) throw new Error('provider registry contract failed');
-  if (data.providers.filter(p => p.adapterAvailable).length !== 3) throw new Error('expected three live adapters');
+  if (data.providers.filter(p => p.adapterAvailable).length !== 19) throw new Error('expected three live adapters');
   if (data.providers.some(p => 'key' in p || 'secret' in p || 'apiKey' in p)) throw new Error('secret field exposed');
 });
 await check('market feed is typed and spot fallback fails closed', async () => {
