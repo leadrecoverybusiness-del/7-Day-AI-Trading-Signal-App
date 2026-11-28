@@ -11,16 +11,17 @@ BTCUSDT-focused crypto market research dashboard. This is a **paper-trading rese
 - Funding rate, open interest and mark price only when Binance Futures is reachable.
 - Local browser paper account with simulated long/short open and close, estimated fees, balance and trade history. No leverage or exchange orders.
 - EMA 20/50 long-only historical backtest with fee accounting, net return, win rate and drawdown. Invalid capital/fee inputs are rejected.
-- Provider registry for 20 AI provider slots. The server reports configuration presence only; secret values are never returned and provider calls remain disabled.
+- Provider registry for 20 AI provider slots. Three server-side adapters are implemented (Groq, Google Gemini, OpenRouter); the other 17 are visible as future adapter slots, not falsely marked as integrated.
+- AI consensus endpoint requires a server-side access token, per-analysis user consent, at least two configured supported providers, verified BTC Futures data, and a 3-requests-per-minute in-memory rate limit. It fails closed to WAIT unless at least two providers agree, model-reported confidence averages above 75%, and all returned risk levels pass direction checks. No order is placed.
 - Health endpoint reports `PAPER_ONLY` and `liveOrdersEnabled=false`.
 - A custom not-found page and Git ignore rules for environment files, build output and dependencies.
 
 ## Not yet completed / external dependencies
 
-- **AI providers are not integrated for live analysis.** The provider registry is configuration visibility only. Provider adapters, independent model votes and weighted consensus are not active. No model calls are made.
-- All 20 provider credentials are currently reported as not configured in this sandbox. Do not paste keys into the browser. Secure server-side configuration and explicit approval for any paid model usage are required.
-- Binance Futures access may be blocked by the hosting region. Coinbase fallback is spot BTC data, not a substitute for Futures funding/open interest or a Futures execution feed.
-- Backtesting is a basic EMA crossover baseline. It does not model funding, realistic slippage, liquidation, latency, partial fills, short strategies or robust out-of-sample validation.
+- AI consensus code supports Groq, Google Gemini and OpenRouter, but live analysis remains locked until secure server configuration is completed. Set `AI_CONSENSUS_ACCESS_TOKEN`, `GROQ_API_KEY`, `GEMINI_API_KEY`, and/or `OPENROUTER_API_KEY` in ProductOS Secret Manager; optional model overrides are `GROQ_MODEL`, `GEMINI_MODEL`, and `OPENROUTER_MODEL`. The app requires at least two supported providers. Never paste credentials into chat or commit them to GitHub.
+- The user must enter the access token in the dashboard and check the per-analysis consent box before any provider requests. Requests may incur provider charges. No calls are made without both checks. The current sandbox has no environment variables configured.
+- Binance API returned HTTP 451 with an explicit restricted-location message from this hosting region. This restriction is not bypassed. Coinbase fallback is spot BTC data, not a substitute for Futures funding/open interest or a Futures execution feed; Futures AI consensus and Futures paper entries stay disabled unless verified Futures data becomes available.
+- Backtesting remains a basic EMA 20/50 long-only crossover baseline. It does not model funding, realistic slippage, liquidation, latency, partial fills, short strategies or robust out-of-sample validation.
 - Paper account data is local to one browser, not a multi-user or audited ledger.
 - Production publishing is not complete. The project preview can run, but the hosting plan previously blocked production deployment.
 
@@ -36,6 +37,7 @@ npm run dev
 - `GET /api/health`
 - `GET /api/market`
 - `GET /api/providers`
+- `POST /api/ai/consensus` (requires `x-ai-access-token` header, `allowProviderCalls: true`, and at least two supported providers)
 - `POST /api/backtest` with `{ "candles": [...], "capital": 10000, "fee": 0.0004 }`
 
 ## Smoke tests

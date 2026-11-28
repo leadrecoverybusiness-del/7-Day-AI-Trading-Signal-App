@@ -24,3 +24,4 @@
   .provider-grid{grid-template-columns:1fr}
   .panel{padding:14px}
 }
+.consent-line{display:flex;align-items:flex-start;gap:8px;color:#d8c48d;font-size:10px;line-height:1.5;cursor:pointer}.consent-line input{accent-color:#4dd6c8;flex-shrink:0;margin-top:1px}.ai-result{margin-top:12px;padding:12px;border:1px solid #31504d;border-radius:8px;background:#0b1918}.ai-result .decision-copy{text-align:left}.provider input:disabled{opacity:.35}.provider:has(input:disabled){opacity:.55;cursor:not-allowed}

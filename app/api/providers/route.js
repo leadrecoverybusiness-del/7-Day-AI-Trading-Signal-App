@@ -12,7 +12,7 @@ const providers = [
 ];
 export async function GET() {
   const items = providers.map(([name, env]) => ({
-    name, configured: Boolean(process.env[env]),
+    name, configured: Boolean(process.env[env]), adapterAvailable: ['Groq','Google Gemini','OpenRouter'].includes(name),
     configuration: process.env[env] ? 'SERVER_ENVIRONMENT_CONFIGURED' : 'NOT_CONFIGURED'
   }));
   return NextResponse.json({

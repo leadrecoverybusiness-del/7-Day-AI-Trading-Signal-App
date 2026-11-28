@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { timingSafeEqual } from 'node:crypto';
 import { GET as getMarket } from '../../market/route.js';
 
 export const dynamic = 'force-dynamic';
@@ -10,6 +11,21 @@ const DEFINITIONS = {
   'Google Gemini': { key: 'GEMINI_API_KEY', model: 'GEMINI_MODEL', fallback: 'gemini-2.5-flash', endpoint: 'https://generativelanguage.googleapis.com/v1beta/models/', kind: 'gemini' }
 };
 const ALLOWED = Object.keys(DEFINITIONS);
+const rateWindows = new Map();
+function authorized(req) {
+  const expected = process.env.AI_CONSENSUS_ACCESS_TOKEN || '';
+  const supplied = req.headers.get('x-ai-access-token') || '';
+  if (!expected || !supplied) return false;
+  const a = Buffer.from(expected), b = Buffer.from(supplied);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+function rateLimited(req) {
+  const ip = (req.headers.get('x-forwarded-for') || 'unknown').split(',')[0].trim();
+  const now = Date.now(), recent = (rateWindows.get(ip) || []).filter(t => now - t < 60000);
+  if (recent.length >= 3) return true;
+  recent.push(now); rateWindows.set(ip, recent);
+  return false;
+}
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 function parseVote(raw) {
   const clean = String(raw || '').replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
@@ -67,6 +83,8 @@ async function askProvider(name, market) {
 }
 export async function POST(req) {
   try {
+    if (!authorized(req)) return NextResponse.json({ signal: 'WAIT', reason: 'AI consensus access is not configured or the access token is invalid.', providerCallsMade: 0 }, { status: 401 });
+    if (rateLimited(req)) return NextResponse.json({ signal: 'WAIT', reason: 'AI consensus rate limit reached. Try again in one minute.', providerCallsMade: 0 }, { status: 429 });
     const body = await req.json();
     if (body.allowProviderCalls !== true) return NextResponse.json({ signal: 'WAIT', reason: 'Explicit per-analysis permission is required before contacting AI providers.', providerCallsMade: 0 }, { status: 403 });
     const selected = [...new Set(Array.isArray(body.providers) ? body.providers.filter(x => ALLOWED.includes(x)) : [])].slice(0, 3);
