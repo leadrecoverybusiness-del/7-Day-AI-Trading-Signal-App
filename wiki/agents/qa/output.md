@@ -1,23 +1,23 @@
 ---
 type: qa-report
 agent: qa
-status: partial
-createdAt: 2026-11-28T15:36:44.097Z
-updatedAt: 2026-11-28T15:36:44.097Z
-runId: 8042fdca-51a3-48ec-a145-6d0b57aae6c8
+status: pass
+createdAt: 2026-11-28T15:41:26.967Z
+updatedAt: 2026-11-28T15:41:26.967Z
+runId: 41c4b2ba-4802-41b5-a3aa-4f2fc7a25326
 ---
 
-# QA Report — PARTIAL
+# QA Report — PASS
 
 ## Summary
 
-The current preview now serves the FUTURE Trading F.M dashboard and passes the deployment-boundary, health, market fallback safety, provider-registry, valid-backtest, console, and no-live-order checks. SPOT_PROXY disables paper entry, while a controlled browser-only FUTURES fixture enables it; no trade was placed, and the fixture was removed. Three failures remain: backtest accepts non-numeric capital/fee with HTTP 200 and null metrics, both paper-trading selects lack accessible names, and the 390px mobile sidebar/header presentation is visually broken. Sensitive workspace paths return 404, the provider registry returns exactly 20 unique slots with no secret values and liveCallsEnabled:false, and no provider requests were observed.
+The fixed preview passes the full regression and safety suite with no remaining findings. Non-numeric and out-of-range backtest fee/capital inputs now return JSON HTTP 400 while valid candles return HTTP 200; the paper-trading selects expose accessible names; and the 390px layout shows readable navigation, separated brand/header regions, and no horizontal overflow. SPOT_PROXY remains clearly labeled and fail-closed for paper entry, a controlled browser-only FUTURES fixture enables entry without placing a trade, the provider registry exposes exactly 20 unique slots without secret values or provider calls, sensitive source paths and common live-order routes return 404, and no application console errors or accessibility violations were detected.
 
 ## Severity Counts
 
 - Critical: 0
-- High: 2
-- Medium: 1
+- High: 0
+- Medium: 0
 - Low: 0
 - Info: 0
 
@@ -36,5 +36,7 @@ The current preview now serves the FUTURE Trading F.M dashboard and passes the d
 - `/api/orders`
 - `/api/trade`
 - `/api/live-order`
+- `/api/execute`
+- `/api/place-order`
 
 See `findings.md` for the per-issue log.
