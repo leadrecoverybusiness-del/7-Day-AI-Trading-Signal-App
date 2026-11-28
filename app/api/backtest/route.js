@@ -4,7 +4,9 @@ export async function POST(req){
  try{
   const body=await req.json();const candles=body.candles;
   if(!Array.isArray(candles)||candles.length<60||candles.length>5000) return NextResponse.json({error:'Provide 60 to 5,000 BTC candles.'},{status:400});
-  const fee=Math.min(.01,Math.max(0,Number(body.fee??.0004))),initial=Math.min(1e9,Math.max(100,Number(body.capital??10000)));
+  const feeInput=body.fee===undefined ? .0004:Number(body.fee),capitalInput=body.capital===undefined?10000:Number(body.capital);
+  if(!Number.isFinite(feeInput)||!Number.isFinite(capitalInput)||feeInput<0||feeInput>.01||capitalInput<100||capitalInput>1e9)return NextResponse.json({error:'Fee must be 0–0.01 and capital must be 100–1,000,000,000.'},{status:400});
+  const fee=feeInput,initial=capitalInput;
   const closes=candles.map(c=>Number(c.close));if(closes.some(x=>!Number.isFinite(x)||x<=0))return NextResponse.json({error:'Invalid candle data.'},{status:400});
   let cash=initial,position=null,trades=[],equityPeak=initial,maxDrawdown=0;
   for(let i=50;i<closes.length;i++){
