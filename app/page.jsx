@@ -1,48 +1,19 @@
 'use client';
-
-import { useState } from 'react';
-import { Activity, ArrowDownRight, ArrowUpRight, Bot, CandlestickChart, CircleDollarSign, Clock3, Gauge, Layers3, ShieldCheck, SlidersHorizontal, Wallet } from 'lucide-react';
-
-const modules = [
-  ['Market structure', 'Trend, swing highs/lows and key levels'],
-  ['Momentum', 'RSI, MACD and EMA alignment'],
-  ['Volume & volatility', 'Volume profile and ATR context'],
-  ['Derivatives', 'Funding rate and open interest'],
-  ['Liquidity', 'Liquidation clusters and sweep detection'],
-  ['Strategy history', 'Historical setup performance']
-];
-
-export default function Home() {
-  const [tab, setTab] = useState('Overview');
-  const [paper, setPaper] = useState(true);
-  const [apis, setApis] = useState(1);
-  const [symbol] = useState('BTCUSDT');
-  return <main className="shell">
-    <aside className="sidebar">
-      <div className="brand"><div className="brandmark">F</div><div><b>FUTURE</b><small>TRADING F.M</small></div></div>
-      <div className="workspace-label">WORKSPACE</div>
-      {['Overview','Market analysis','AI API manager','Paper trading','Strategy lab','Risk controls'].map((item,i)=><button key={item} onClick={()=>setTab(item)} className={'nav '+(tab===item?'active':'')}><span>{[<Gauge/>,<CandlestickChart/>,<Bot/>,<Wallet/>,<Layers3/>,<ShieldCheck/>][i]}</span>{item}</button>)}
-      <div className="sidebar-bottom"><div className="secure"><ShieldCheck size={17}/><span><b>Safety mode active</b><small>No live orders enabled</small></span></div><small className="version">BUILD 0.1.0 · PAPER ONLY</small></div>
-    </aside>
-    <section className="main">
-      <header className="topbar"><div><span className="crumb">Workspace</span><span className="slash">/</span><b>{tab}</b></div><div className="topright"><span className="status-dot"/> SYSTEM READY <span className="avatar">FM</span></div></header>
-      <div className="content">
-        <div className="heading"><div><div className="eyebrow">BTC USDT-M FUTURES INTELLIGENCE</div><h1>{tab === 'Overview' ? 'Trading command center' : tab}</h1><p>One market. Multiple analytical engines. One evidence-based decision.</p></div><div className="paper-tag"><ShieldCheck size={16}/> PAPER MODE <span>ON</span></div></div>
-        <div className="notice"><ShieldCheck size={18}/><span><b>Protected environment</b> — public market data and simulated trading only. Live orders are disabled.</span></div>
-        <div className="metrics">
-          <div className="metric"><div className="metric-label">ACTIVE MARKET <CandlestickChart size={16}/></div><strong>BTC / USDT</strong><small>Binance USDⓈ-M · {symbol}</small></div>
-          <div className="metric"><div className="metric-label">AI ENGINES <Bot size={16}/></div><strong>{apis} <em>/ 20</em></strong><small>Configured for analysis</small></div>
-          <div className="metric"><div className="metric-label">EXECUTION MODE <ShieldCheck size={16}/></div><strong>Paper only</strong><small>No exchange order permissions</small></div>
-          <div className="metric"><div className="metric-label">SIGNAL STATUS <Activity size={16}/></div><strong className="muted">WAIT</strong><small>No verified live feed connected</small></div>
-        </div>
-        <div className="grid-main">
-          <section className="panel chart-panel"><div className="panel-head"><div><h2>Market overview</h2><p>BTCUSDT · 15-minute decision timeframe</p></div><span className="live-label"><i/> DATA NOT CONNECTED</span></div><div className="chart-empty"><div className="chart-icon"><CandlestickChart size={28}/></div><b>Market feed not connected</b><p>Connect a public Binance market-data feed to display live candles, indicators and price levels.</p><button className="outline" onClick={()=>setTab('Market analysis')}>Open market analysis</button></div><div className="chart-foot"><span><Clock3 size={14}/> 15m primary timeframe</span><span>BTC only</span></div></section>
-          <section className="panel decision"><div className="panel-head"><div><h2>AI consensus</h2><p>Combined analytical assessment</p></div><Bot size={19}/></div><div className="wait-circle"><span>WAIT</span><small>NO SIGNAL</small></div><p className="decision-copy">A trade decision will appear only after market data and analysis checks are available.</p><div className="decision-row"><span>Confidence threshold</span><b>Above 75%</b></div><div className="decision-row"><span>Leverage policy</span><b>20x–120x requested*</b></div><small className="risk-note">*High leverage can cause rapid liquidation. This is a configured preference, not a recommendation.</small></section>
-        </div>
-        <section className="panel engines"><div className="panel-head"><div><h2>Analysis engines</h2><p>Independent modules contribute evidence to the final consensus.</p></div><button className="text-button" onClick={()=>setTab('AI API manager')}>Manage AI APIs →</button></div><div className="engine-grid">{modules.map((m,i)=><div className="engine" key={m[0]}><span className="engine-number">0{i+1}</span><div><b>{m[0]}</b><small>{m[1]}</small></div><span className="pending">PENDING</span></div>)}</div></section>
-        <section className="panel api-panel"><div className="panel-head"><div><h2>AI API manager</h2><p>Add analysis providers; keys will be handled server-side and never placed in source code.</p></div><SlidersHorizontal size={18}/></div><div className="api-controls"><div><b>Analysis providers</b><small>Choose how many providers to configure (maximum 20).</small></div><div className="stepper"><button onClick={()=>setApis(Math.max(1,apis-1))}>−</button><strong>{apis}</strong><button onClick={()=>setApis(Math.min(20,apis+1))}>+</button></div></div><div className="api-foot"><span><CircleDollarSign size={15}/> Paid API calls require explicit approval.</span><button className="outline" onClick={()=>setTab('AI API manager')}>Configure providers</button></div></section>
-        <footer>FUTURE TRADING F.M <span>Educational software · Paper trading only · Not financial advice</span></footer>
-      </div>
-    </section>
-  </main>;
+import {useEffect,useState} from 'react';
+import {Activity,Bot,CandlestickChart,ShieldCheck,Clock3} from 'lucide-react';
+export default function Home(){
+ const [market,setMarket]=useState(null),[error,setError]=useState(''),[loading,setLoading]=useState(true),[apis,setApis]=useState(1),[tab,setTab]=useState('Overview');
+ async function refresh(){setLoading(true);try{const r=await fetch('/api/market',{cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.detail||d.error);setMarket(d);setError('')}catch(e){setError(e.message)}finally{setLoading(false)}}
+ useEffect(()=>{refresh();const t=setInterval(refresh,60000);return()=>clearInterval(t)},[]);
+ const nav=['Overview','Market analysis','AI API manager','Paper trading','Strategy lab','Risk controls'];
+ return <main className="shell"><aside className="sidebar"><div className="brand"><div className="brandmark">F</div><div><b>FUTURE</b><small>TRADING F.M</small></div></div><div className="workspace-label">WORKSPACE</div>{nav.map(n=><button key={n} onClick={()=>setTab(n)} className={'nav '+(tab===n?'active':'')}>{n}</button>)}<div className="sidebar-bottom"><div className="secure"><ShieldCheck size={17}/><span><b>Safety mode active</b><small>No live orders enabled</small></span></div><small className="version">BTCUSDT · PAPER ONLY</small></div></aside>
+ <section className="main"><header className="topbar"><div><span className="crumb">Workspace</span> / <b>{tab}</b></div><div className="topright"><span className="status-dot"/> PAPER MODE <span className="avatar">FM</span></div></header><div className="content"><div className="heading"><div><div className="eyebrow">BTC USDT-M FUTURES INTELLIGENCE</div><h1>{tab==='Overview'?'Trading command center':tab}</h1><p>One market. Multiple analytical engines. One evidence-based decision.</p></div><div className="paper-tag"><ShieldCheck size={16}/> PAPER MODE ON</div></div>
+ <div className="notice"><ShieldCheck size={18}/><span><b>Protected environment</b> — Binance public market data and simulated trading only. Live orders are disabled.</span></div>
+ <div className="metrics"><div className="metric"><div className="metric-label">BTCUSDT PRICE</div><strong>{market?'$'+market.price.toLocaleString('en-US',{maximumFractionDigits:2}):'—'}</strong><small>Binance USDⓈ-M public feed</small></div><div className="metric"><div className="metric-label">AI PROVIDER SLOTS</div><strong>{apis} <em>/ 20</em></strong><small>Provider integrations not configured</small></div><div className="metric"><div className="metric-label">MARKET TREND</div><strong>{market?.analysis.trend||'WAIT'}</strong><small>15-minute indicators</small></div><div className="metric"><div className="metric-label">SIGNAL STATUS</div><strong className="muted">WAIT</strong><small>AI consensus not connected</small></div></div>
+ <div className="grid-main"><section className="panel chart-panel"><div className="panel-head"><div><h2>BTCUSDT market analysis</h2><p>Binance Futures · 15-minute candles · auto refresh 60 sec</p></div><span className="live-label"><i/> {market?'PUBLIC FEED CONNECTED':'FEED CHECK'}</span></div>{market?<div className="market-data"><div className="big-price">$ {market.price.toLocaleString('en-US',{maximumFractionDigits:2})}</div><div className="stats-grid">{[['RSI (14)',market.indicators.rsi],['EMA 20',market.indicators.ema20],['EMA 50',market.indicators.ema50],['MACD',market.indicators.macd],['ATR (14)',market.indicators.atr],['Volume',market.indicators.volume],['Funding %',market.derivatives.fundingRate],['Open interest',market.derivatives.openInterest?.toLocaleString()]].map(([k,v])=><div className="stat" key={k}><small>{k}</small><b>{v??'—'}</b></div>)}</div><div className="decision-row"><span>Momentum</span><b>{market.analysis.momentum}</b></div><div className="decision-row"><span>Last closed candle</span><b>{market.analysis.lastClosedCandle}</b></div><div className="decision-row"><span>Volume condition</span><b>{market.analysis.volumeState}</b></div><div className="decision-row"><span>EMA crossover</span><b>{market.analysis.cross}</b></div></div>:<div className="chart-empty"><CandlestickChart size={30}/><b>{loading?'Connecting to Binance public data…':'Market feed unavailable'}</b><p>{error||'No invented or cached prices are shown.'}</p><button className="outline" onClick={refresh}>Retry connection</button></div>}<div className="chart-foot"><span><Clock3 size={14}/> Updated {market?new Date(market.updatedAt).toLocaleTimeString():'—'}</span><span>BTC only</span></div></section>
+ <section className="panel decision"><div className="panel-head"><div><h2>AI consensus</h2><p>Independent analysis engines</p></div><Bot size={19}/></div><div className="wait-circle"><span>WAIT</span><small>NO SIGNAL</small></div><p className="decision-copy">No LONG or SHORT recommendation until provider outputs, risk checks and strategy validation are operational. Data alone is not an AI consensus.</p><div className="decision-row"><span>Minimum confidence</span><b>Above 75%</b></div><div className="decision-row"><span>Requested leverage</span><b>20x–120x*</b></div><small className="risk-note">*Extremely high liquidation risk. Not a recommendation. Paper mode only.</small></section></div>
+ <section className="panel engines"><div className="panel-head"><div><h2>Analysis engines</h2><p>Data modules and future AI review stages</p></div></div><div className="engine-grid">{[['Market structure','Swing levels and trend'],['Momentum','RSI, MACD, EMA'],['Volatility','ATR and volume'],['Derivatives','Funding and open interest'],['Liquidity','Sweep and liquidation data'],['Strategy history','Backtest performance']].map(([a,b],i)=><div className="engine" key={a}><span className="engine-number">0{i+1}</span><div><b>{a}</b><small>{b}</small></div><span className="pending">{market&&i<4?'DATA':'PENDING'}</span></div>)}</div></section>
+ <section className="panel api-panel"><div className="panel-head"><div><h2>AI API manager</h2><p>Provider slots only; no provider credentials are stored or called yet.</p></div><Bot size={18}/></div><div className="api-controls"><div><b>Number of AI providers</b><small>Scale from 1 to 20; configure each provider in a later secure integration step.</small></div><div className="stepper"><button onClick={()=>setApis(Math.max(1,apis-1))}>−</button><strong>{apis}</strong><button onClick={()=>setApis(Math.min(20,apis+1))}>+</button></div></div><div className="api-foot"><span>Paid API calls remain disabled pending approval.</span></div></section>
+ <section className="panel"><h2>Paper trading & risk policy</h2><p className="decision-copy">This build does not place exchange orders. The next implementation stage adds a local simulated portfolio, entry/exit rules, fees, funding, stop-loss, take-profit, drawdown limits and trade journal. No API key or live trading permission is required.</p></section>
+ <footer>FUTURE TRADING F.M <span>Educational software · Paper trading only · Not financial advice</span></footer></div></section></main>;
 }
