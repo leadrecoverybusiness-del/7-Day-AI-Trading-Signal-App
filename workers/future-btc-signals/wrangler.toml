@@ -1,0 +1,10 @@
+name = "future-btc-signals"
+main = "src/index.js"
+compatibility_date = "2026-12-03"
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[[kv_namespaces]]
+binding = "SIGNAL_STATE"
+id = "CREATE_KV_NAMESPACE_AND_REPLACE_THIS_ID"
