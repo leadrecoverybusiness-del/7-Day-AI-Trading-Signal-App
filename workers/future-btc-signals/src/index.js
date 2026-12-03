@@ -1,3 +1,5 @@
+# workers/future-btc-signals/src/index.js
+
 const BASE = "https://fapi.binance.com";
 const SYMBOL = "BTCUSDT";
 
@@ -133,11 +135,26 @@ async function run(env) {
   const funding = Number(prem.lastFundingRate) * 100;
   const basic = "FUTURE BTC SIGNAL | " + result.side + "\nBTCUSDT · 15m close confirmed\n1h trend confirmed · Candle: " + result.candle + "\nFunding: " + (Number.isFinite(funding) ? funding.toFixed(4) + "%" : "N/A");
   const premium = "FUTURE BTC PREMIUM PLAN\n" + result.side + " · BTCUSDT\nEntry: " + result.entry.toFixed(2) + "\nStop / invalidation: " + result.stop.toFixed(2) + "\nTP1: " + result.tp1.toFixed(2) + "\nTP2: " + result.tp2.toFixed(2) + "\nTP3: " + result.tp3.toFixed(2) + "\nRisk basis: 1.5 × ATR · Targets: 1R / 2R / 3R\n15m candle: " + new Date(result.candleTime).toISOString() + "\n1h trend confirmed · Candle: " + result.candle + " · RSI: " + result.strength.toFixed(1) + "\nFunding: " + (Number.isFinite(funding) ? funding.toFixed(4) + "%" : "N/A") + "\nNo leverage recommendation. Paper/research only; not a trade execution instruction.";
+  const deliveryKey = "delivery:" + SYMBOL + ":" + candleKey;
+  let delivery = {};
   try {
-    await sendTelegram(env.BOT_TOKEN, env.BASIC_CHAT_ID, basic);
-    await sendTelegram(env.BOT_TOKEN, env.PREMIUM_CHAT_ID, premium);
+    delivery = JSON.parse((await env.SIGNAL_STATE.get(deliveryKey)) || "{}");
+  } catch {
+    delivery = {};
+  }
+  try {
+    if (!delivery.basicSent) {
+      await sendTelegram(env.BOT_TOKEN, env.BASIC_CHAT_ID, basic);
+      delivery.basicSent = true;
+      await env.SIGNAL_STATE.put(deliveryKey, JSON.stringify(delivery), { expirationTtl: 172800 });
+    }
+    if (!delivery.premiumSent) {
+      await sendTelegram(env.BOT_TOKEN, env.PREMIUM_CHAT_ID, premium);
+      delivery.premiumSent = true;
+      await env.SIGNAL_STATE.put(deliveryKey, JSON.stringify(delivery), { expirationTtl: 172800 });
+    }
     await env.SIGNAL_STATE.put("last:" + SYMBOL, candleKey);
   } catch (e) {
-    console.error(e.message);
+    console.error("Telegram delivery incomplete; successful group delivery is checkpointed for retry.", e.message);
   }
 }
